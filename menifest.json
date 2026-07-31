@@ -1,0 +1,16 @@
+{
+  "short_name": "AuraStream",
+  "name": "AuraStream Premium Processing Audio Cluster Ecosystem",
+  "icons": [
+    {
+      "src": "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=192",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ],
+  "start_url": "/Musicc.html",
+  "background_color": "#09090f",
+  "theme_color": "#ff7675",
+  "display": "standalone",
+  "orientation": "portrait"
+}
