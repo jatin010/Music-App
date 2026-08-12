@@ -1,0 +1,564 @@
+/* ==========================================================================
+   AURASTREAM ECOSYSTEM - EXTENSION MODULE STYLES
+   Styles for new mobile features, notifications, and UI enhancements
+   Safe to add to existing Musicc.css or use as separate file
+   ========================================================================= */
+
+/* ==========================================================================
+   1. CATEGORY TABS & DUAL HEADER
+   ========================================================================= */
+#dual-header-container {
+    display: flex;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 5px;
+    z-index: 100;
+    overflow-x: auto;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    scroll-behavior: smooth;
+}
+
+.tab-header {
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 20px;
+    color: #fff;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid transparent;
+    font-weight: 500;
+}
+
+.tab-header:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.tab-header.active {
+    background: #ff7675;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 118, 117, 0.3);
+}
+
+/* Scrollbar styling for category tabs */
+#dual-header-container::-webkit-scrollbar {
+    height: 4px;
+}
+
+#dual-header-container::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+#dual-header-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+#dual-header-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* ==========================================================================
+   2. MOBILE BOTTOM NAVIGATION
+   ========================================================================= */
+#mobile-nav-container {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    background: rgba(15, 15, 15, 0.95);
+    backdrop-filter: blur(15px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: none;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 999;
+    padding: 0 10px;
+    box-shadow: 0 -2px 20px rgba(0, 0, 0, 0.4);
+}
+
+.nav-item-mobile {
+    color: #fff;
+    text-align: center;
+    font-size: 11px;
+    cursor: pointer;
+    flex: 1;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.nav-item-mobile:active {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(0.95);
+}
+
+.nav-item-mobile:hover {
+    opacity: 0.8;
+}
+
+/* ==========================================================================
+   3. VOICE SEARCH BUTTON
+   ========================================================================= */
+.voice-search-btn {
+    padding: 10px 16px;
+    background: rgba(255, 118, 117, 0.1);
+    border: 1px solid rgba(255, 118, 117, 0.3);
+    border-radius: 8px;
+    color: #ff7675;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 16px;
+}
+
+.voice-search-btn:hover {
+    background: rgba(255, 118, 117, 0.2);
+    border-color: rgba(255, 118, 117, 0.6);
+}
+
+.voice-search-btn:active {
+    transform: scale(0.95);
+    background: rgba(255, 118, 117, 0.3);
+}
+
+.voice-search-btn.listening {
+    animation: voiceSearchPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes voiceSearchPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(255, 118, 117, 0.7);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(255, 118, 117, 0);
+    }
+}
+
+/* ==========================================================================
+   4. TOAST NOTIFICATIONS
+   ========================================================================= */
+.aura-stream-toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(15, 15, 15, 0.95);
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    z-index: 10000;
+    animation: slideInToast 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    max-width: 300px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .aura-stream-toast {
+        bottom: 80px;
+        right: 10px;
+        left: 10px;
+        max-width: calc(100vw - 20px);
+    }
+}
+
+.aura-stream-toast.removing {
+    animation: slideOutToast 0.3s ease-in forwards;
+}
+
+@keyframes slideInToast {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutToast {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+/* ==========================================================================
+   5. STATUS INDICATORS
+   ========================================================================= */
+[data-private-mode-indicator] {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: linear-gradient(135deg, rgba(244, 67, 54, 0.9), rgba(229, 57, 53, 0.9));
+    color: white;
+    padding: 10px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    z-index: 1001;
+    display: none;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 12px rgba(244, 67, 54, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+[data-network-status] {
+    position: fixed;
+    top: 50px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 1000;
+    display: none;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    animation: slideDownStatus 0.3s ease;
+}
+
+@keyframes slideDownStatus {
+    from {
+        transform: translateY(-20px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ==========================================================================
+   6. LYRICS DISPLAY OVERLAY
+   ========================================================================= */
+#lyrics-display-overlay {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: #fff;
+    padding: 20px 40px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 80vw;
+    font-size: 18px;
+    z-index: 1000;
+    pointer-events: none;
+    opacity: 0;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 500;
+    line-height: 1.6;
+    transition: opacity 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#lyrics-display-overlay.visible {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    #lyrics-display-overlay {
+        font-size: 16px;
+        padding: 16px 24px;
+    }
+}
+
+/* ==========================================================================
+   7. QUALITY TOGGLE BUTTONS
+   ========================================================================= */
+.quality-toggle {
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.quality-toggle:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.quality-toggle.active {
+    background: #ff7675;
+    color: #fff;
+    border-color: #ff7675;
+    box-shadow: 0 2px 8px rgba(255, 118, 117, 0.3);
+}
+
+/* ==========================================================================
+   8. ACTION BUTTONS (Share, Save, etc.)
+   ========================================================================= */
+.action-btn-icon {
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-btn-icon:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+    transform: scale(1.05);
+}
+
+.action-btn-icon:active {
+    transform: scale(0.95);
+}
+
+.action-btn-icon.liked {
+    background: rgba(255, 118, 117, 0.2);
+    border-color: #ff7675;
+    color: #ff7675;
+}
+
+/* ==========================================================================
+   9. SEARCH BAR ENHANCEMENTS
+   ========================================================================= */
+.search-bar-wrapper {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.search-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    outline: none;
+    padding: 8px 12px;
+}
+
+.search-input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.search-input:focus {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+/* ==========================================================================
+   10. MOBILE-SPECIFIC ADJUSTMENTS
+   ========================================================================= */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: 80px;
+    }
+
+    .sidebar {
+        display: none !important;
+    }
+
+    .music-app-container {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .now-playing-card {
+        position: fixed;
+        bottom: 60px;
+        left: 0;
+        right: 0;
+        border-radius: 0;
+        margin: 0;
+        max-width: 100%;
+    }
+
+    #dual-header-container {
+        padding: 12px 8px;
+    }
+
+    .tab-header {
+        padding: 6px 12px;
+        font-size: 13px;
+    }
+
+    #mobile-nav-container {
+        display: flex !important;
+    }
+
+    [data-private-mode-indicator],
+    [data-network-status] {
+        font-size: 11px;
+        padding: 8px 12px;
+    }
+}
+
+/* ==========================================================================
+   11. RESPONSIVE PORTRAIT MODE (Phone)
+   ========================================================================= */
+@media (max-width: 480px) {
+    .now-playing-card {
+        padding: 12px;
+    }
+
+    .card-track-info {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .progress-bar-container {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .controls {
+        flex-basis: 100%;
+        justify-content: center;
+    }
+
+    .action-btn-icon {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    #lyrics-display-overlay {
+        font-size: 14px;
+        max-width: 90vw;
+        padding: 12px 20px;
+    }
+}
+
+/* ==========================================================================
+   12. DARK MODE ENHANCEMENTS
+   ========================================================================= */
+@media (prefers-color-scheme: dark) {
+    #dual-header-container {
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .tab-header {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-header:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    #mobile-nav-container {
+        background: rgba(15, 15, 15, 0.98);
+        border-top-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .aura-stream-toast {
+        background: rgba(0, 0, 0, 0.95);
+        border-color: rgba(255, 255, 255, 0.1);
+    }
+}
+
+/* ==========================================================================
+   13. LIGHT MODE SUPPORT
+   ========================================================================= */
+@media (prefers-color-scheme: light) {
+    #dual-header-container {
+        background: rgba(0, 0, 0, 0.05);
+        border-bottom-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .tab-header {
+        color: rgba(0, 0, 0, 0.7);
+    }
+
+    .tab-header.active {
+        background: #ff7675;
+        color: #fff;
+    }
+
+    #mobile-nav-container {
+        background: rgba(255, 255, 255, 0.95);
+        border-top-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .aura-stream-toast {
+        background: rgba(255, 255, 255, 0.95);
+        color: #000;
+        border-color: rgba(0, 0, 0, 0.1);
+    }
+}
+
+/* ==========================================================================
+   14. ACCESSIBILITY
+   ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+    .tab-header,
+    .voice-search-btn,
+    .quality-toggle,
+    .action-btn-icon,
+    .aura-stream-toast {
+        transition: none;
+        animation: none;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+    .tab-header {
+        border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .quality-toggle {
+        border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .action-btn-icon {
+        border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+}
+
+/* ==========================================================================
+   15. NOTCH SUPPORT (iPhone with notch)
+   ========================================================================= */
+@supports (padding: max(0px)) {
+    body {
+        padding-left: max(0px, env(safe-area-inset-left));
+        padding-right: max(0px, env(safe-area-inset-right));
+    }
+
+    #mobile-nav-container {
+        padding-bottom: max(0px, env(safe-area-inset-bottom));
+        height: calc(60px + max(0px, env(safe-area-inset-bottom)));
+    }
+
+    .now-playing-card {
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+    }
+}

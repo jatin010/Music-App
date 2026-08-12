@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="AuraStream - Advanced music streaming with voice search, offline mode, and smart home casting">
+  <meta name="theme-color" content="#09090f">
+  
+  <title>AuraStream - Music Streaming Platform</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="menifest.json">
+  
+  <!-- Main Styles -->
+  <link rel="stylesheet" href="Musicc.css">
+  
+  <!-- Extension Module Styles (injected by JS) -->
+  <style>
+    /* Mobile navigation adjustments */
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: 80px;
+      }
+      
+      .sidebar {
+        display: none;
+      }
+      
+      .music-app-container {
+        margin-left: 0;
+      }
+    }
+
+    /* Toast notifications */
+    .aura-stream-toast {
+      animation: slideInToast 0.3s ease;
+    }
+
+    @keyframes slideInToast {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Private mode indicator */
+    [data-private-mode-indicator] {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: rgba(255, 50, 50, 0.8);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      z-index: 1001;
+      display: none;
+    }
+
+    /* Network status indicator */
+    [data-network-status] {
+      position: fixed;
+      top: 50px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      z-index: 1000;
+      display: none;
+    }
+
+    /* Lyrics display */
+    #lyrics-display-overlay {
+      font-weight: 600;
+      line-height: 1.6;
+    }
+
+    /* Dual header category tabs scroll behavior */
+    #dual-header-container::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    #dual-header-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    #dual-header-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Private Mode Indicator -->
+  <div data-private-mode-indicator></div>
+
+  <!-- Network Status Indicator -->
+  <div data-network-status></div>
+
+  <!-- Sidebar Navigation (Desktop) -->
+  <div class="sidebar">
+    <div class="logo">🎵</div>
+    <div class="nav-links">
+      <a href="#" class="nav-item active" id="nav-discover" onclick="switchView('discover')">
+        <i class="fas fa-compass"></i>
+        <span>Discover</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-collaborative" onclick="switchView('collaborative-hub')">
+        <i class="fas fa-users"></i>
+        <span>Shared Jams</span>
+      </a>
+      <a href="#" class="nav-item" id="nav-podcasts" onclick="switchView('podcasts-deck')">
+        <i class="fas fa-microphone"></i>
+        <span>Podcasts</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Application Container -->
+  <div class="music-app-container">
+    
+    <!-- Search Bar with Voice Control -->
+    <div class="search-bar-wrapper">
+      <input type="text" id="globalSearchInput" class="search-input" placeholder="Search tracks, albums, podcasts... 🎤">
+      <button class="voice-search-btn" onclick="initiateVoiceSearch()" title="Voice Search">
+        <i class="fas fa-microphone"></i>
+      </button>
+      <button onclick="executePlatformSearchFlow()">
+        <i class="fas fa-search"></i>
+      </button>
+    </div>
+
+    <!-- Discover View -->
+    <div id="view-discover" class="app-view">
+      <div class="section-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2>🎵 Discover Weekly</h2>
+          <p class="subtitle-text">Algorithmic tailored tracks based on your listening habits</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.05); padding: 0.5rem; border-radius: 12px; display:flex; gap:0.5rem;">
+          <button id="qualityBtnStandard" class="quality-toggle active" onclick="setStreamQualityProfile('standard')">
+            Standard (MP3)
+          </button>
+          <button id="qualityBtnHiFi" class="quality-toggle" onclick="setStreamQualityProfile('high')">
+            Hi-Fi (FLAC)
+          </button>
+        </div>
+      </div>
+      
+      <div class="songs-grid" id="recommendationsContainerGrid"></div>
+    </div>
+
+    <!-- Collaborative Playlists View -->
+    <div id="view-collaborative-hub" class="app-view" style="display: none;">
+      <h2>👥 Shared Collaborative Playlists</h2>
+      <p class="subtitle-text">Create track networks together with real-time editing</p>
+      <div style="margin-bottom: 2rem;">
+        <button class="action-btn" onclick="initializeNewSharedPlaylist()">
+          + Create New Collaborative Session
+        </button>
+      </div>
+      <div class="songs-grid" id="sharedPlaylistsContainerGrid"></div>
+    </div>
+
+    <!-- Podcasts View -->
+    <div id="view-podcasts-deck" class="app-view" style="display: none;">
+      <h2>📚 Browse Podcast Episodes</h2>
+      <p class="subtitle-text">Listen to creators across fields and engage with community</p>
+      <div class="songs-grid" id="podcastEpisodesContainerGrid"></div>
+
+      <div id="podcastCommentsSandbox" style="margin-top: 3rem; display: none; background: var(--glass-card); padding: 2rem; border-radius: 20px;">
+        <h4>Episode Comments & Community</h4>
+        <div id="commentsTimelineOutput" style="margin: 1.5rem 0; max-height: 200px; overflow-y: auto;"></div>
+        <div style="display: flex; gap: 1rem;">
+          <input type="text" id="newCommentInputField" style="flex-grow: 1; padding: 0.75rem; border-radius: 10px; border: 1px solid var(--glass-border);" placeholder="Add to the conversation...">
+          <button class="action-btn" onclick="submitPodcastCommentFlow()">Post Comment</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Now Playing Card (Fixed at bottom) -->
+  <div class="now-playing-card" id="nowPlayingPanel">
+    <div class="card-track-info">
+      <img id="albumArt" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=100" alt="Cover Thumbnail">
+      <div class="song-info">
+        <h4 id="songTitle" class="truncate-text">No Track Selected</h4>
+        <p id="songArtist" class="truncate-text">Select an asset from the recommendation matrix</p>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button onclick="triggerShareSheet()" class="action-btn-icon" title="Share Track">
+          <i class="fas fa-share"></i>
+        </button>
+        <button onclick="addCurrentTrackToLibrary()" class="action-btn-icon" title="Save to Library">
+          <i class="fas fa-heart"></i>
+        </button>
+        <button onclick="excludeActiveTrackFromAlgorithmicTasteProfile()" class="action-btn-icon" title="Don't play this">
+          <i class="fas fa-ban"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-bar-container" style="flex-grow: 1; display: flex; flex-direction: column; gap: 0.3rem;">
+      <input type="range" class="seeker" id="mainSeeker" value="0" min="0" max="100">
+      <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary);">
+        <span id="timeElapsedTracker">0:00</span>
+        <span id="trackDurationTracker">0:00</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" id="queueShuffleBtn" onclick="toggleQueueShuffleEngine()">
+        <i class="fas fa-shuffle"></i>
+      </button>
+      <button class="control-btn" onclick="playPreviousTrackIndex()">
+        <i class="fas fa-backward-step"></i>
+      </button>
+      <button class="control-btn main-play" id="masterPlayPause">
+        <i class="fas fa-circle-play"></i>
+      </button>
+      <button class="control-btn" onclick="playNextTrackIndex()">
+        <i class="fas fa-forward-step"></i>
+      </button>
+      <button class="control-btn" id="queueRepeatBtn" onclick="toggleQueueRepeatEngine()">
+        <i class="fas fa-repeat"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MAIN APPLICATION SCRIPT LOADS BELOW -->
+  <!-- ============================================================ -->
+
+  <!-- Core Musicc Engine -->
+  <script src="Musicc.js"></script>
+
+  <!-- ============================================================ -->
+  <!-- AURASTREAM ECOSYSTEM FEATURE EXTENSIONS (Modular) -->
+  <!-- Drop-in compatible - No core code modifications needed -->
+  <!-- ============================================================ -->
+
+  <!-- Mobile UI Extensions: Responsive navigation, category tabs, bottom nav -->
+  <script src="ui-extensions.js"></script>
+
+  <!-- Features Runtime: Auth, voice search, media sessions, sharing, smart home -->
+  <script src="features-runtime.js"></script>
+
+  <!-- Mobile Bridge: Native app integration for iOS/Android -->
+  <script src="mobile-bridge.js"></script>
+
+  <!-- ============================================================ -->
+  <!-- INTEGRATION HELPER FUNCTIONS -->
+  <!-- ============================================================ -->
+  <script>
+    /**
+     * Helper function to trigger voice search from UI
+     * Bridges the gap between UI clicks and speech recognition
+     */
+    function initiateVoiceSearch() {
+      if (window.voiceSearchRecognition) {
+        window.voiceSearchRecognition.start();
+        if (typeof showToastNotification === 'function') {
+          showToastNotification("🎤 Listening...");
+        }
+      } else if (typeof initializationVoiceSearch === 'function') {
+        initializationVoiceSearch();
+      }
+    }
+
+    /**
+     * Helper function to trigger native share sheet
+     * Integrates share functionality with now-playing card
+     */
+    function triggerShareSheet() {
+      if (window.currentlyActiveAudioCatalogItem) {
+        const track = window.currentlyActiveAudioCatalogItem;
+        const shareUrl = `${window.location.origin}?track=${track.id}`;
+        
+        if (typeof window.AuraStreamFeatures !== 'undefined') {
+          window.AuraStreamFeatures.triggerNativeShareSheet(track.title, shareUrl);
+        } else {
+          alert("Share: " + track.title);
+        }
+      } else {
+        alert("Please select a track first");
+      }
+    }
+
+    /**
+     * Helper function to add current track to library
+     */
+    function addCurrentTrackToLibrary() {
+      if (window.currentlyActiveAudioCatalogItem && typeof window.AuraStreamFeatures !== 'undefined') {
+        window.AuraStreamFeatures.addTrackToLibrary(
+          window.currentlyActiveAudioCatalogItem.id,
+          window.currentlyActiveAudioCatalogItem
+        );
+      }
+    }
+
+    /**
+     * Execute search flow with voice input fallback
+     */
+    function executePlatformSearchFlow() {
+      const searchInput = document.getElementById("globalSearchInput");
+      const query = searchInput.value.trim();
+      
+      if (!query) {
+        initiateVoiceSearch();
+        return;
+      }
+
+      console.log("🔍 Searching for:", query);
+      
+      // This would typically filter the recommendations grid
+      if (typeof showToastNotification === 'function') {
+        showToastNotification(`🔍 Searching for: ${query}`);
+      }
+      
+      // TODO: Implement actual search API call
+    }
+
+    /**
+     * Helper to sync media session when track plays
+     */
+    function syncMediaSessionOnPlay(track) {
+      if (typeof window.AuraStreamFeatures !== 'undefined' && 
+          typeof window.AuraStreamFeatures.synchronizeMediaSessionControls === 'function') {
+        window.AuraStreamFeatures.synchronizeMediaSessionControls(track);
+        window.AuraStreamFeatures.updateMediaSessionPlaybackState('playing');
+      }
+    }
+
+    /**
+     * Helper for position-based seek
+     */
+    function seekToTrackPosition(timeInSeconds) {
+      if (typeof window.executeAudioSourceBufferNode === 'function' && 
+          window.memoryDecodedAudioBuffer) {
+        window.shutdownActiveAudioEngineProcess();
+        window.audioTrackTimeElapsed = timeInSeconds;
+        window.executeAudioSourceBufferNode(timeInSeconds);
+      }
+    }
+
+    // Attach to global scope
+    window.seekToTrackPosition = seekToTrackPosition;
+    window.syncMediaSessionOnPlay = syncMediaSessionOnPlay;
+
+    // Initialize on load
+    document.addEventListener("DOMContentLoaded", () => {
+      console.log("✅ AuraStream application ready");
+      console.log("📱 Features loaded:", {
+        features: typeof window.AuraStreamFeatures !== 'undefined',
+        mobile: typeof window.AuraStreamMobileAPI !== 'undefined',
+        ui: typeof window.filterCatalogCategory === 'function'
+      });
+    });
+  </script>
+
+</body>
+</html>
